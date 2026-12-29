@@ -176,6 +176,9 @@ def notify(key, lines):
             raise CheckError("推送未被接受")
     except CheckError:
         print("PushDeer 通知失败，请检查推送配置。")
+        return False
+    print("PushDeer 接口已接受 Railgun 报告。")
+    return True
 
 
 def main():
@@ -213,8 +216,8 @@ def main():
             output.write("## Railgun 每日签到\n\n")
             for line in summary:
                 output.write(f"- {line}\n")
-    if push_key:
-        notify(push_key, messages or summary)
+    if push_key and not notify(push_key, messages or summary):
+        failed = True
     return int(failed)
 
 

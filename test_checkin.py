@@ -6,6 +6,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs
 from urllib.error import HTTPError
 from urllib.request import Request
 
@@ -108,6 +109,16 @@ class CheckinTests(unittest.TestCase):
         self.assertEqual(push.full_url, "https://api2.pushdeer.com/message/push")
         self.assertIsNone(push.get_header("Cookie"))
         self.assertNotIn(b"sample_only", push.data)
+        form = parse_qs(push.data.decode())
+        self.assertEqual(form["text"], ["Railgun 每日签到"])
+        self.assertEqual(form["pushkey"], ["push-key"])
+        self.assertIn("今日已签到，积分 400，剩余 1 天", form["desp"][0])
+
+    def test_rejected_notification_is_reported_once(self):
+        os.environ["PUSHDEER_SENDKEY"] = "push-key"
+        requests, text = self.run_app([YES, {"code": 0}, {"code": 1}], 1)
+        self.assertIn("PushDeer 通知失败", text)
+        self.assertEqual(sum(r.host == "api2.pushdeer.com" for r in requests), 1)
 
     def test_exchange_requires_explicit_plan_matching_price_and_balance(self):
         state = dict(YES, plans={"plan100": {"points": 100}}, points=555)

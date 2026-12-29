@@ -12,13 +12,13 @@
 4. 在 **Actions → Railgun 每日签到 → Run workflow** 选择默认分支 `master` 并运行。如果是新 fork，请先在 Actions 页面启用工作流。
 5. 在本次运行的 Summary 中查看结果。出现「签到成功，已复核」或「今日已签到」都表示站点已确认当天签到。凭据过期时，在 Actions Secrets 更新同名密钥，然后重新运行。
 
-Cookie 能用于登录账号。只把它保存在自己的仓库密钥中，勿粘贴在聊天、Issue、日志或代码里。旧版用户未设置新密钥时，工作流会沿用 `GLADOS_COOKIES`。所有签到请求只发送到 `https://railgun.info`，禁止跟随重定向。
+Cookie 能用于登录账号。只把它保存在自己的仓库密钥中，勿粘贴在聊天、Issue、日志或代码里。工作流仅使用 `RAILGUN_COOKIES`，所有签到请求只发送到 `https://railgun.info`，禁止跟随重定向。
 
 ## 可选密钥
 
 | 名称 | 用途 |
 | --- | --- |
-| `PUSHDEER_SENDKEY` | 定时运行后通过 [PushDeer](https://www.pushdeer.com/official.html) 接收签到结果、积分和剩余天数。手动运行不会推送。 |
+| `PUSHDEER_SENDKEY` | 定时运行后通过 [PushDeer](https://www.pushdeer.com/official.html) 接收签到结果、积分和剩余天数。沿用原密钥，只发送 Railgun 报告。手动运行时可勾选发送报告，默认关闭。 |
 | `RAILGUN_EXCHANGE_PLAN` | 默认关闭。可填 `plan100`、`plan200` 或 `plan500`。仅在本次新增签到、积分足够、站点列出的方案价格一致时兑换一次。旧版兑换设置不会自动沿用。 |
 
 ## 运行和排查

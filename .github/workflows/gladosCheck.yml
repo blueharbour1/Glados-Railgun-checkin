@@ -2,6 +2,11 @@ name: Railgun 每日签到
 
 on:
   workflow_dispatch:
+    inputs:
+      send_report:
+        description: "将本次 Railgun 签到报告发送到原 PushDeer"
+        type: boolean
+        default: false
   schedule:
     # 北京时间 01:23 和 12:23。第二次先查当天记录，避免重复签到。
     - cron: "23 4,17 * * *"
@@ -27,9 +32,9 @@ jobs:
       - name: 签到并核实当天记录
         run: python3 checkin.py
         env:
-          RAILGUN_COOKIES: ${{ secrets.RAILGUN_COOKIES || secrets.GLADOS_COOKIES }}
+          RAILGUN_COOKIES: ${{ secrets.RAILGUN_COOKIES }}
           RAILGUN_EXCHANGE_PLAN: ${{ secrets.RAILGUN_EXCHANGE_PLAN }}
-          PUSHDEER_SENDKEY: ${{ github.event_name == 'schedule' && secrets.PUSHDEER_SENDKEY || '' }}
+          PUSHDEER_SENDKEY: ${{ (github.event_name == 'schedule' || inputs.send_report) && secrets.PUSHDEER_SENDKEY || '' }}
 
   keepalive:
     if: github.event_name == 'schedule'
